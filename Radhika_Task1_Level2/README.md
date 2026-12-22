@@ -1,34 +1,38 @@
-# Level 2 - Task 2 - Wine Quality Prediction
+# Level 2 - Task 1 - Predicting House Prices with Linear Regression
 
 ## Overview
 This project is a part of my Data Analytics Internship at Oasis Infobyte (OIBSIP).
-In this task, I built a Machine Learning model to predict the quality of wine based on its chemical properties.
+In this task, I built a Regression model to predict House Prices (SalePrice) based on house features like quality, living area, garage, basement, year built, etc.
 
-The notebook contains complete code, charts, model training, evaluation, and final conclusion.
+The notebook contains complete code, charts, model training, comparison, and final conclusion.
 
 ## Objective
-- To understand the Wine Quality dataset.
-- To explore how different chemical features affect wine quality.
-- To build a classification model that can predict whether wine quality is Low, Medium, or High.
-- To compare different models and find the best one.
+- To understand the House Prices dataset.
+- To explore which features affect SalePrice the most.
+- To clean the data - handle missing values and categorical variables.
+- To build Linear Regression, Ridge, and Lasso models.
+- To compare models using R2 Score, RMSE, and MAE.
+- To find the best model for predicting house prices.
 
 ## Dataset Used
-- File Name: WineQuality.csv / winequality dataset
-- Target Column: quality
+- File Name: train.csv (House Prices - Ames Housing Dataset)
+- Target Variable: SalePrice
+- Total Rows: 1460 houses
+- Total Columns: 81 columns
 
-### Columns in Dataset:
-1.  fixed acidity
-2.  volatile acidity
-3.  citric acid
-4.  residual sugar
-5.  chlorides
-6.  free sulfur dioxide
-7.  total sulfur dioxide
-8.  density
-9.  pH
-10. sulphates
-11. alcohol
-12. quality - Target Variable
+### Important Columns:
+1.  SalePrice - Target Variable, price of house
+2.  OverallQual - Overall material and finish quality
+3.  GrLivArea - Above ground living area in sq ft
+4.  GarageCars - Size of garage in car capacity
+5.  GarageArea - Size of garage in sq ft
+6.  TotalBsmtSF - Total basement area in sq ft
+7.  1stFlrSF - First floor area in sq ft
+8.  FullBath - Number of full bathrooms
+9.  TotRmsAbvGrd - Total rooms above ground
+10. YearBuilt - Year house was built
+11. YearRemodAdd - Year house was remodelled
+12. LotArea, Neighborhood, HouseStyle, etc.
 
 ## Tools and Technologies Used
 - Python
@@ -39,53 +43,50 @@ The notebook contains complete code, charts, model training, evaluation, and fin
 ## What I Did In This Task - Step by Step
 
 ### 1. Imported Libraries and Loaded Data
-- Imported pandas, numpy, matplotlib.pyplot, seaborn.
-- Imported train_test_split, StandardScaler, LogisticRegression, RandomForestClassifier, accuracy_score, classification_report, confusion_matrix.
-- Loaded the dataset using `pd.read_csv()`.
+- Imported pandas as pd, numpy as np, matplotlib.pyplot as plt, seaborn as sns.
+- Imported train_test_split, StandardScaler, LinearRegression, Ridge, Lasso, mean_squared_error, mean_absolute_error, r2_score, Pipeline.
+- Loaded dataset using `pd.read_csv("train.csv")`.
 - Used `df.head()` to see first rows.
+- Used `df.shape` to check rows and columns - 1460 rows, 81 columns.
 
 ### 2. Checked Data Structure and Quality
-- Used `df.shape` to check total rows and columns.
 - Used `df.info()` to check data types.
 - Used `df.isnull().sum()` to check missing values.
-- Used `df.describe()` to get Mean, Std, Min, Max for all chemical features.
-- Used `df['quality'].value_counts()` to see how many wines are in each quality score.
+- Observation - Columns with most missing values:
+- PoolQC - 1453 missing
+- MiscFeature - 1406 missing
+- Alley - 1369 missing
+- Fence - 1179 missing
+- MasVnrType - 872 missing
+- FireplaceQu - 690 missing
+- LotFrontage - 259 missing
+- GarageYrBlt - 81 missing
+- GarageFinish - 81 missing, GarageQual - 81, GarageCond - 81, GarageType - 81
+- BsmtExposure - 38, BsmtFinType2 - 38, BsmtFinType1 - 37, BsmtCond - 37, BsmtQual - 37
+- MasVnrArea - 8 missing
+- Electrical - 1 missing
+- Used `df.describe()` for Target Variable SalePrice:
+- Count: 1460
+- Mean: 180921.19
+- Std: 79442.50
+- Min: 34900
+- 25%: 129975
+- 50% (Median): 163000
+- 75%: 214000
+- Max: 755000
 
-### 3. Distribution of Wine Quality
-- Plotted a Bar Chart / Count Plot for `quality` column.
-- Observation: Most wines have quality score 5 and 6. Very few wines have quality 3 or 8. This means data is imbalanced - middle quality wines are more common.
+### 3. Distribution of Target Variable - SalePrice
+- Plotted Histogram - Distribution of Target Variable (SalePrice).
+- Observation: SalePrice is right-skewed. Most houses are priced between 100,000 to 200,000. Very few houses are very expensive, above 500,000. Median price is 163,000, but Mean is 180,921 because expensive houses pull the average up.
 
-### 4. Distribution of Chemical Features - Histograms
-- Plotted Histograms for all features - fixed acidity, volatile acidity, citric acid, residual sugar, chlorides, free sulfur dioxide, total sulfur dioxide, density, pH, sulphates, alcohol.
-- Observation: Most features are slightly skewed. For example, residual sugar and chlorides have long tails. Alcohol and pH are more normally distributed.
+### 4. Feature Selection
+- I selected features which are most related to SalePrice and have less missing values.
+- Selected Numerical Features: OverallQual, GrLivArea, GarageCars, GarageArea, TotalBsmtSF, 1stFlrSF, FullBath, TotRmsAbvGrd, YearBuilt, YearRemodAdd.
+- Selected Categorical Features: Neighborhood, HouseStyle, etc. for One-Hot Encoding.
+- Dropped columns with too many missing values like PoolQC, MiscFeature, Alley, Fence.
+- Dropped Id column because it has no predictive value.
+- Reason written in notebook: House prices are primarily driven by quality, living area, basement, and garage. These directly scale usable space, while features like neighbourhood and remodelling strongly anchor perceived value.
 
 ### 5. Correlation Analysis
-- Created correlation matrix using `df.corr(numeric_only=True)`.
-- Plotted Heatmap using Seaborn.
-- Observation: Alcohol has positive correlation with quality - higher alcohol generally means better quality. Volatile acidity has negative correlation with quality - higher volatile acidity means lower quality. Density has negative correlation with alcohol.
-
-### 6. Target Variable Creation
-- Original quality scores were from 3 to 8. For better classification, I created a new target:
-- Quality 3, 4 = Low Quality
-- Quality 5, 6 = Medium Quality
-- Quality 7, 8 = High Quality
-- Created new column `quality_label` using this mapping.
-- This made the problem a 3-class classification problem.
-
-### 7. Train Test Split and Feature Scaling
-- Separated Features (X) and Target (y).
-- X = All chemical features, y = quality_label
-- Split data into Train and Test using `train_test_split(test_size=0.2, random_state=42)`.
-- 80% data for Training, 20% data for Testing.
-- Applied StandardScaler to scale all features so that no single feature dominates the model.
-
-### 8. Model 1 - Logistic Regression
-- Trained Logistic Regression model on training data.
-- Predicted on test data.
-- Evaluated using Accuracy Score, Classification Report, and Confusion Matrix.
-- Observation: Logistic Regression gave a baseline performance. It was able to predict Medium quality well, but struggled with Low and High quality because of class imbalance.
-
-### 9. Model 2 - Random Forest Classifier
-- Trained Random Forest Classifier with 100 trees.
-- Predicted on test data.
-- Evaluated using Accuracy Score, Classification Rep
+- Created correlation matrix for Top Features vs SalePrice.
+- Plotted Heatmap - Correlation Heatmap: Top
